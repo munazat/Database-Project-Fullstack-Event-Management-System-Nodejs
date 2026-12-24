@@ -1,107 +1,63 @@
-# Full-Stack Event Management Platform
+<img src="docs/card.svg" width="100%" alt="Event management platform: registrations, sponsors, accommodation and payments on Node.js, Express and MySQL, with joined reports.">
 
-<p align="center">
-	A database-driven event management system built with <strong>Node.js</strong>, <strong>Express</strong>, <strong>MySQL</strong>, and a static frontend served from the same app.
-</p>
+# Event management platform
 
-<p align="center">
-	<img src="https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js badge" />
-	<img src="https://img.shields.io/badge/Express-API-000000?style=for-the-badge&logo=express&logoColor=white" alt="Express badge" />
-	<img src="https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge&logo=mysql&logoColor=white" alt="MySQL badge" />
-</p>
-
-## Why this project stands out
-
-This repository shows end-to-end full-stack work rather than a single-page demo:
-
-- Database-backed workflows for sponsorships, registrations, payments, accommodations, and reports.
-- A structured Express API that serves both the frontend and the data layer.
-- MySQL joins, aggregates, capacity checks, and transactional writes.
-- Recruiter-friendly project presentation with visuals and a clear setup path.
-
-## Live preview
-
-> A true live demo cannot run directly on GitHub Pages because this app depends on a Node.js server and a MySQL database. Instead, the repo includes visual previews and a database flow diagram so reviewers can understand the product quickly.
-
-### Website preview
+A web app for running a multi-event festival (NaSCon): participants register for events, sponsors sign up and pay, visitors request accommodation, and organisers get reports. One Express server serves both the pages and a JSON API over a MySQL database.
 
 ![Website preview](docs/preview/website-preview.svg)
 
-### Database connection flow
+## What it does
+
+| Area | Details |
+|---|---|
+| Registration | Sign-up for events, with a capacity check so an event cannot be overbooked |
+| Sponsors | Sponsorship categories, sponsor onboarding and payment records |
+| Accommodation | Requests and the matching payment written in one transaction, so neither is saved without the other |
+| Reports | Participation per event and category, top events, total funds, sponsors with payments, accommodation; built with joins, `COUNT`, `SUM` and `GROUP_CONCAT` |
+| Lookups | Events, organisers, judges, venues, schedules, admins |
+
+The schema links 14 tables, among them events, participants, event participants, sponsors, sponsorship categories, sponsor payments, accommodation, accommodation requests and payments, venues, judges, schedules and organisers.
 
 ![Database connection flow](docs/preview/database-connection.svg)
 
-## Core features
+## How it works
 
-- Sponsor onboarding with category selection and payment handling.
-- Participant registration with event capacity validation.
-- Accommodation request workflow with payment recording.
-- Admin-style report endpoints for participation, categories, sponsors, and funds.
-- Static frontend pages served from the same Express app.
-
-## Tech stack
-
-- Frontend: HTML, CSS, client-side form pages.
-- Backend: Node.js, Express.
-- Database: MySQL with `mysql2`.
-- Tooling: `dotenv` for environment-driven database config.
-
-## Database highlights
-
-- Uses relational tables for events, participants, sponsors, payments, accommodations, venues, judges, and schedules.
-- Reads and writes across multiple linked tables.
-- Uses aggregated reporting queries with joins, `COUNT`, `SUM`, `GROUP_CONCAT`, and capacity calculations.
-- Wraps accommodation request plus payment creation in a transaction.
-
-## Configuration
-
-Create a local `.env` file from the example below:
-
-```bash
-DB_HOST=localhost
-DB_PORT=3306
-DB_USER=root
-DB_PASSWORD=your_password
-DB_NAME=nascon
-PORT=3000
+```mermaid
+flowchart LR
+    B[Browser<br/>static HTML pages] --> X[Express server<br/>server.js]
+    X --> A[JSON API<br/>/api/...]
+    A --> P[mysql2 pool]
+    P --> D[(MySQL)]
 ```
 
-## Run locally
+## Quick start
+
+Needs Node.js 20 and a MySQL server with the `nascon` schema.
 
 ```bash
 npm install
-npm start
+cp .env.example .env     # set DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, PORT
+npm start                # http://localhost:3000
 ```
 
-Then open `http://localhost:3000`.
+## API
 
-## Project structure
+| Method | Endpoints |
+|---|---|
+| GET | `/api/events`, `/api/participants`, `/api/participants/:id`, `/api/sponsors`, `/api/sponsors/:id`, `/api/categories`, `/api/accommodations`, `/api/organizers`, `/api/judges`, `/api/venues`, `/api/schedules`, `/api/admins` |
+| POST | `/api/register`, `/api/sponsors`, `/api/payments`, `/api/accommodations/request` |
+| Reports | `/api/reports/event-participation`, `participant-details`, `category-participation`, `top-events`, `total-funds`, `sponsors-with-payments`, `sponsors-by-category`, `accommodations` |
 
-```text
-.
-├── admin.js
-├── database.js
-├── public/
-├── server.js
-├── docs/
-│   └── preview/
-│       ├── database-connection.svg
-│       └── website-preview.svg
-└── README.md
-```
+## Where it falls short
 
-## API surface
+- **No live demo.** It needs a Node host and a MySQL database, so it cannot run on GitHub Pages.
+- **The SQL schema file is not in the repo**, so you need the `nascon` database to run it.
+- **The login page has no server-side check, and the report endpoints are open.** There are no automated tests either. It is a database course project, not a hardened service.
 
-- `GET /api/events`
-- `GET /api/participants`
-- `GET /api/sponsors`
-- `POST /api/register`
-- `POST /api/payments`
-- `POST /api/accommodations/request`
-- `GET /api/reports/*`
+## Built with
 
-## Notes for reviewers
+Node.js, Express, MySQL (`mysql2`), dotenv, HTML and CSS.
 
-- The repository is intentionally organized to show both database implementation and user-facing presentation.
-- The visuals in this README are included so recruiters can scan the project quickly without running it first.
-- If you want a fully live public demo later, the backend will need deployment to a Node host and the database to a managed MySQL service.
+## Author and licence
+
+Built by [Munaza Tariq](https://github.com/munazat). No licence has been chosen yet.
